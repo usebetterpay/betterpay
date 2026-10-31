@@ -21,7 +21,7 @@ const planCardShell = cva('relative h-full', {
   variants: {
     emphasis: {
       default: '',
-      recommended: 'ring-2 ring-primary/35',
+      recommended: 'ring-2 ring-primary/40',
     },
   },
   defaultVariants: { emphasis: 'default' },
@@ -36,9 +36,6 @@ export interface PlanCardProps
   onSelect?: (planId: string, interval: BillingInterval) => void;
 }
 
-/**
- * Compound plan surface. Use parts freely, or pass `plan` for a ready layout.
- */
 function PlanCard({
   className,
   emphasis,
@@ -56,7 +53,7 @@ function PlanCard({
   if (plan && !children) {
     const currency = plan.currency ?? currencyFallback;
     const amount = interval === 'year' ? plan.yearlyAmount : plan.monthlyAmount;
-    const period = interval === 'year' ? '/ year' : '/ month';
+    const period = interval === 'year' ? '/yr' : '/mo';
 
     return (
       <Card
@@ -65,24 +62,26 @@ function PlanCard({
         className={cn(planCardShell({ emphasis: resolvedEmphasis }), className)}
         {...props}
       >
-        <CardHeader>
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <CardTitle className="min-w-0 flex-1">{plan.name}</CardTitle>
+        <CardHeader className="gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle>{plan.name}</CardTitle>
             {plan.badge || plan.recommended ? (
-              <Badge tone={plan.recommended ? 'default' : 'muted'} className="shrink-0">
-                {plan.badge ?? 'Recommended'}
+              <Badge tone={plan.recommended ? 'default' : 'muted'} className="normal-case tracking-normal">
+                {plan.badge ?? 'Popular'}
               </Badge>
             ) : null}
           </div>
           {plan.description ? <CardDescription>{plan.description}</CardDescription> : null}
         </CardHeader>
-        <CardContent className="flex min-w-0 flex-1 flex-col gap-4">
+
+        <CardContent className="flex min-w-0 flex-1 flex-col gap-5">
           <PlanCardPrice amount={amount} currency={currency} period={period} />
           <PlanCardFeatures features={plan.features} />
         </CardContent>
-        <CardFooter className="min-w-0">
+
+        <CardFooter>
           <Button
-            className="w-full min-w-0"
+            className="w-full"
             variant={plan.recommended ? 'default' : 'outline'}
             onClick={() => onSelect?.(plan.id, interval)}
           >
@@ -126,22 +125,20 @@ export interface PlanCardPriceProps extends React.ComponentProps<'div'> {
 function PlanCardPrice({
   amount,
   currency = 'IDR',
-  period = '/ month',
+  period = '/mo',
   className,
   ...props
 }: PlanCardPriceProps) {
   return (
     <div
       data-slot="plan-card-price"
-      className={cn('flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5', className)}
+      className={cn('flex items-baseline gap-1.5', className)}
       {...props}
     >
-      <span className="break-words text-xl font-semibold tracking-tight tabular-nums sm:text-2xl md:text-3xl">
+      <span className="text-2xl font-semibold tracking-tight tabular-nums text-foreground sm:text-[1.75rem]">
         {formatMoney(amount, { currency })}
       </span>
-      {period ? (
-        <span className="shrink-0 text-sm text-muted-foreground">{period}</span>
-      ) : null}
+      {period ? <span className="text-sm text-muted-foreground">{period}</span> : null}
     </div>
   );
 }
@@ -154,23 +151,26 @@ function PlanCardFeatures({ features, className, ...props }: PlanCardFeaturesPro
   return (
     <ul
       data-slot="plan-card-features"
-      className={cn('flex flex-col gap-2', className)}
+      className={cn('flex flex-col gap-2.5', className)}
       {...props}
     >
-      {features.map((feature) => (
-        <li key={feature.id} className="flex items-start gap-2 text-sm leading-snug">
-          <CheckIcon
-            className={cn(
-              'mt-0.5 size-4 shrink-0',
-              feature.included === false ? 'text-muted-foreground/50' : 'text-success',
-            )}
-            aria-hidden
-          />
-          <span className={cn(feature.included === false && 'text-muted-foreground line-through')}>
-            {feature.label}
-          </span>
-        </li>
-      ))}
+      {features.map((feature) => {
+        const included = feature.included !== false;
+        return (
+          <li key={feature.id} className="flex items-start gap-2.5 text-sm leading-snug">
+            <CheckIcon
+              className={cn(
+                'mt-0.5 size-4 shrink-0',
+                included ? 'text-primary' : 'text-muted-foreground/40',
+              )}
+              aria-hidden
+            />
+            <span className={cn(!included && 'text-muted-foreground line-through')}>
+              {feature.label}
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }

@@ -41,7 +41,7 @@ describe('Switch', () => {
 });
 
 describe('BillingIntervalToggle', () => {
-  it('toggles value via switch and updates data-interval', async () => {
+  it('toggles value via segmented buttons and updates data-interval', async () => {
     const user = userEvent.setup();
     function Harness() {
       const [interval, setInterval] = React.useState<BillingInterval>('month');
@@ -52,10 +52,10 @@ describe('BillingIntervalToggle', () => {
     render(<Harness />);
     const root = document.querySelector('[data-slot="billing-interval-toggle"]');
     expect(root).toHaveAttribute('data-interval', 'month');
-    await user.click(screen.getByRole('switch', { name: 'Bill yearly' }));
+    await user.click(screen.getByRole('button', { name: 'Yearly' }));
     expect(root).toHaveAttribute('data-interval', 'year');
-    expect(screen.getByRole('switch', { name: 'Bill yearly' })).toHaveAttribute(
-      'aria-checked',
+    expect(screen.getByRole('button', { name: 'Yearly' })).toHaveAttribute(
+      'aria-pressed',
       'true',
     );
   });

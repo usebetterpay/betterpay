@@ -2,69 +2,58 @@
 
 import { cn } from '../lib/cn';
 import type { BillingInterval } from '../types/billing-ui';
-import { Switch } from '../primitives/switch';
 
 export interface BillingIntervalToggleProps {
   value: BillingInterval;
   onChange: (interval: BillingInterval) => void;
   className?: string;
-  /** Accessible name for the switch. */
   switchLabel?: string;
 }
 
 /**
- * Compact Monthly / Yearly control (content-sized, never full-bleed).
+ * Compact segmented control for Monthly / Yearly.
+ * Content-sized (never full-bleed). No middle switch — cleaner product pattern.
  */
 export function BillingIntervalToggle({
   value,
   onChange,
   className,
-  switchLabel = 'Bill yearly',
 }: BillingIntervalToggleProps) {
-  const yearly = value === 'year';
-
   return (
     <div
       data-slot="billing-interval-toggle"
       data-interval={value}
+      role="group"
+      aria-label="Billing period"
       className={cn(
-        'inline-flex w-fit max-w-full shrink-0 items-center gap-2 rounded-lg bg-muted/60 px-2.5 py-1.5 text-sm ring-1 ring-border',
+        'inline-flex w-fit shrink-0 items-center rounded-lg bg-muted p-0.5 ring-1 ring-border',
         className,
       )}
     >
-      <button
-        type="button"
-        onClick={() => onChange('month')}
-        aria-pressed={!yearly}
-        className={cn(
-          'rounded-md px-1.5 py-0.5 text-sm transition-colors',
-          !yearly
-            ? 'font-medium text-foreground'
-            : 'text-muted-foreground hover:text-foreground',
-        )}
-      >
-        Monthly
-      </button>
-
-      <Switch
-        checked={yearly}
-        onCheckedChange={(checked) => onChange(checked ? 'year' : 'month')}
-        aria-label={switchLabel}
-      />
-
-      <button
-        type="button"
-        onClick={() => onChange('year')}
-        aria-pressed={yearly}
-        className={cn(
-          'rounded-md px-1.5 py-0.5 text-sm transition-colors',
-          yearly
-            ? 'font-medium text-foreground'
-            : 'text-muted-foreground hover:text-foreground',
-        )}
-      >
-        Yearly
-      </button>
+      {(
+        [
+          { id: 'month', label: 'Monthly' },
+          { id: 'year', label: 'Yearly' },
+        ] as const
+      ).map((opt) => {
+        const active = value === opt.id;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            onClick={() => onChange(opt.id)}
+            aria-pressed={active}
+            className={cn(
+              'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
+              active
+                ? 'bg-card text-foreground shadow-xs ring-1 ring-border'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

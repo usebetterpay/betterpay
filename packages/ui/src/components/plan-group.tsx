@@ -23,17 +23,13 @@ export function usePlanGroup(): PlanGroupContextValue {
   return ctx;
 }
 
-/**
- * Grid uses @container breakpoints so layout follows the component width
- * (docs mobile preview frames, sidebars), not only the browser viewport.
- */
-const planGroupGrid = cva('grid w-full min-w-0 grid-cols-1 gap-3 @md:gap-4', {
+const planGroupGrid = cva('grid w-full min-w-0 grid-cols-1 gap-4', {
   variants: {
     columns: {
       1: 'grid-cols-1',
-      2: '@md:grid-cols-2',
-      3: '@sm:grid-cols-2 @xl:grid-cols-3',
-      4: '@sm:grid-cols-2 @lg:grid-cols-3 @2xl:grid-cols-4',
+      2: 'sm:grid-cols-2',
+      3: 'sm:grid-cols-2 lg:grid-cols-3',
+      4: 'sm:grid-cols-2 xl:grid-cols-4',
       auto: '',
     },
   },
@@ -46,7 +42,6 @@ export interface PlanGroupProps
   interval?: BillingInterval;
   defaultInterval?: BillingInterval;
   onIntervalChange?: (interval: BillingInterval) => void;
-  /** Convenience: render PlanCards from data. */
   plans?: PlanView[];
   onSelectPlan?: (planId: string, interval: BillingInterval) => void;
   currencyFallback?: string;
@@ -96,29 +91,25 @@ export function PlanGroup({
     <PlanGroupContext.Provider value={ctx}>
       <div
         data-slot="plan-group"
-        className={cn(
-          // Container query root — @sm/@md follow this width (not browser)
-          '@container w-full min-w-0 flex flex-col gap-5 font-sans @md:gap-6',
-          className,
-        )}
+        className={cn('flex w-full min-w-0 flex-col gap-6 font-sans', className)}
         {...props}
       >
         {(title || description || showIntervalToggle) && (
-          <header className="flex w-full min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
-            <div className="flex min-w-0 max-w-xl flex-col gap-1.5">
+          <header className="flex w-full min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0 max-w-xl space-y-1.5">
               {title ? (
                 <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                   {title}
                 </h2>
               ) : null}
               {description ? (
-                <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
-                  {description}
-                </p>
+                <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
               ) : null}
             </div>
             {showIntervalToggle ? (
-              <PlanGroupIntervalToggle className="shrink-0 self-start sm:self-end" />
+              <div className="shrink-0">
+                <PlanGroupIntervalToggle />
+              </div>
             ) : null}
           </header>
         )}
@@ -138,7 +129,6 @@ export function PlanGroup({
                 interval={interval}
                 currencyFallback={currencyFallback}
                 onSelect={onSelectPlan}
-                className="min-w-0"
               />
             ))}
           </div>
@@ -152,7 +142,6 @@ export function PlanGroup({
 
 export function PlanGroupIntervalToggle({ className }: { className?: string }) {
   const { interval, setBillingInterval } = usePlanGroup();
-
   return (
     <BillingIntervalToggle
       value={interval}

@@ -26,7 +26,7 @@ export function PreviewFrame({ name }: { name: string }) {
     <div
       data-preview-theme={theme}
       className={cn(
-        'bp-preview-surface min-h-screen w-full p-5 sm:p-8',
+        'bp-preview-surface min-h-screen w-full p-6 sm:p-10',
         theme === 'dark' && 'dark',
       )}
     >

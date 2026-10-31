@@ -22,6 +22,7 @@ describe('PlanGroup', () => {
     expect(screen.getByText(moneyText(199_000))).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Yearly' }));
+    // segmented control — same label
 
     expect(screen.getByText(moneyText(1_990_000))).toBeInTheDocument();
   });

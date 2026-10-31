@@ -15,19 +15,15 @@ export type ComparisonCell = boolean | 'partial' | string;
 export interface ComparisonFeatureRow {
   id: string;
   label: string;
-  /** Values keyed by plan id. true/false/'partial'/custom label */
   values: Record<string, ComparisonCell>;
 }
 
 export interface PlanComparisonProps extends React.ComponentProps<'div'> {
   plans: PlanView[];
-  /** Explicit matrix rows. If omitted, derived from union of plan.features. */
   features?: ComparisonFeatureRow[];
-  /** Controlled interval. */
   interval?: BillingInterval;
   defaultInterval?: BillingInterval;
   onIntervalChange?: (interval: BillingInterval) => void;
-  /** Show Monthly/Yearly toggle above the matrix. */
   showIntervalToggle?: boolean;
   currencyFallback?: string;
   onSelectPlan?: (planId: string) => void;
@@ -38,7 +34,6 @@ export interface PlanComparisonProps extends React.ComponentProps<'div'> {
 function deriveFeatures(plans: PlanView[]): ComparisonFeatureRow[] {
   const order: string[] = [];
   const labels = new Map<string, string>();
-
   for (const plan of plans) {
     for (const f of plan.features) {
       if (!labels.has(f.id)) {
@@ -47,7 +42,6 @@ function deriveFeatures(plans: PlanView[]): ComparisonFeatureRow[] {
       }
     }
   }
-
   return order.map((id) => ({
     id,
     label: labels.get(id) ?? id,
@@ -63,10 +57,10 @@ function deriveFeatures(plans: PlanView[]): ComparisonFeatureRow[] {
 
 function CellValue({ value }: { value: ComparisonCell }) {
   if (value === true) {
-    return <CheckIcon className="mx-auto size-4 text-success" aria-label="Included" />;
+    return <CheckIcon className="mx-auto size-4 text-primary" aria-label="Included" />;
   }
   if (value === false) {
-    return <XIcon className="mx-auto size-4 text-muted-foreground/45" aria-label="Not included" />;
+    return <XIcon className="mx-auto size-4 text-muted-foreground/40" aria-label="Not included" />;
   }
   if (value === 'partial') {
     return <MinusIcon className="mx-auto size-4 text-muted-foreground" aria-label="Partial" />;
@@ -74,10 +68,6 @@ function CellValue({ value }: { value: ComparisonCell }) {
   return <span className="text-sm text-foreground">{value}</span>;
 }
 
-/**
- * Feature × plan comparison matrix.
- * Native table + horizontal scroll — simpler than CSS grid role=table.
- */
 export function PlanComparison({
   plans,
   features,
@@ -103,7 +93,7 @@ export function PlanComparison({
       <div
         data-slot="plan-comparison-empty"
         className={cn(
-          'rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground',
+          'rounded-lg border border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground',
           className,
         )}
         {...props}
@@ -118,7 +108,7 @@ export function PlanComparison({
   return (
     <div
       data-slot="plan-comparison"
-      className={cn('flex w-full min-w-0 flex-col gap-3', className)}
+      className={cn('flex w-full min-w-0 flex-col gap-4', className)}
       {...props}
     >
       {showIntervalToggle ? (
@@ -127,14 +117,11 @@ export function PlanComparison({
         </div>
       ) : null}
 
-      <div className="w-full min-w-0 overflow-x-auto rounded-lg border border-border bg-card [-webkit-overflow-scrolling:touch]">
-        <table className="w-full min-w-[32rem] border-collapse text-sm" aria-label={ariaLabel}>
+      <div className="w-full min-w-0 overflow-x-auto rounded-lg border border-border bg-card">
+        <table className="w-full min-w-[36rem] border-collapse text-left text-sm" aria-label={ariaLabel}>
           <thead>
-            <tr className="border-b border-border bg-muted/40">
-              <th
-                scope="col"
-                className="sticky left-0 z-10 w-[9rem] bg-muted/95 px-3 py-3 text-left text-xs font-medium text-muted-foreground backdrop-blur-sm sm:w-[11rem]"
-              >
+            <tr className="border-b border-border">
+              <th className="sticky left-0 z-10 w-40 bg-card px-4 py-3 text-xs font-medium text-muted-foreground sm:w-48">
                 Feature
               </th>
               {plans.map((plan) => {
@@ -143,27 +130,31 @@ export function PlanComparison({
                 return (
                   <th
                     key={plan.id}
-                    scope="col"
                     className={cn(
-                      'min-w-[7.5rem] border-l border-border px-3 py-3 text-center font-normal',
-                      plan.recommended && 'bg-primary/5',
+                      'min-w-[8rem] border-l border-border px-4 py-3 text-center align-bottom font-normal',
+                      plan.recommended && 'bg-primary/[0.04]',
                     )}
                   >
                     <div className="flex flex-col items-center gap-1.5">
-                      <div className="flex flex-wrap items-center justify-center gap-1.5">
+                      <div className="flex items-center gap-1.5">
                         <span className="text-sm font-semibold text-foreground">{plan.name}</span>
-                        {plan.recommended ? <Badge tone="default">Popular</Badge> : null}
+                        {plan.recommended ? (
+                          <Badge tone="default" className="normal-case tracking-normal">
+                            Popular
+                          </Badge>
+                        ) : null}
                       </div>
-                      <span className="text-sm font-medium tabular-nums text-foreground">
+                      <p className="text-sm font-medium tabular-nums text-foreground">
                         {formatMoney(amount, { currency })}
-                        <span className="font-normal text-muted-foreground">
+                        <span className="ml-0.5 font-normal text-muted-foreground">
                           {interval === 'year' ? '/yr' : '/mo'}
                         </span>
-                      </span>
+                      </p>
                       {onSelectPlan ? (
                         <Button
                           size="xs"
                           variant={plan.recommended ? 'default' : 'outline'}
+                          className="mt-0.5"
                           onClick={() => onSelectPlan(plan.id)}
                         >
                           {plan.ctaLabel ?? 'Select'}
@@ -176,20 +167,11 @@ export function PlanComparison({
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, i) => (
-              <tr
-                key={row.id}
-                className={cn(
-                  'border-b border-border last:border-b-0',
-                  i % 2 === 1 && 'bg-muted/20',
-                )}
-              >
+            {rows.map((row) => (
+              <tr key={row.id} className="border-b border-border last:border-0">
                 <th
                   scope="row"
-                  className={cn(
-                    'sticky left-0 z-10 px-3 py-2.5 text-left text-sm font-normal text-foreground backdrop-blur-sm',
-                    i % 2 === 1 ? 'bg-muted/90' : 'bg-card/95',
-                  )}
+                  className="sticky left-0 z-10 bg-card px-4 py-2.5 text-left text-sm font-normal text-foreground"
                 >
                   {row.label}
                 </th>
@@ -197,7 +179,7 @@ export function PlanComparison({
                   <td
                     key={plan.id}
                     className={cn(
-                      'border-l border-border px-3 py-2.5 text-center',
+                      'border-l border-border px-4 py-2.5 text-center',
                       plan.recommended && 'bg-primary/[0.03]',
                     )}
                   >
